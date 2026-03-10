@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}PDF to Audiobook — Résultat{% endblock %}
+
+{% block content %}
+
+<section class="result-section">
+  <div class="container">
+
+    <!-- ── Carte succès ─────────────────────────────────────────────────── -->
+    <div class="result-card">
+
+      <!-- En-tête succès -->
+      <div class="result-header">
+        <div class="success-badge">
+          <div class="success-ring"></div>
+          <i class="bi bi-check-lg success-icon"></i>
+        </div>
+        <h1 class="result-title">Conversion réussie !</h1>
+        <p class="result-subtitle">Votre livre audio est prêt. Écoutez-le directement ou téléchargez-le.</p>
+      </div>
+
+      <!-- ── Lecteur audio ── -->
+      <div class="player-wrap">
+        <div class="player-visual">
+          <div class="player-waves">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <span class="player-label">
+            <i class="bi bi-music-note-beamed"></i> audiobook.mp3
+          </span>
+        </div>
+
+        <audio
+          id="audioPlayer"
+          controls
+          preload="metadata"
+          class="custom-audio"
+        >
+          <source src="{{ url_for('download', job_id=job_id) }}" type="audio/mpeg" />
+          Votre navigateur ne supporte pas la lecture audio.
+        </audio>
+
+        <!-- Contrôles vitesse -->
+        <div class="speed-controls">
+          <span class="speed-label"><i class="bi bi-speedometer2"></i> Vitesse</span>
+          <div class="speed-btns">
+            <button class="speed-btn" data-speed="0.75">0.75×</button>
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="1.25">1.25×</button>
+            <button class="speed-btn" data-speed="1.5">1.5×</button>
+            <button class="speed-btn" data-speed="2">2×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Actions ── -->
+      <div class="result-actions">
+        <a href="{{ url_for('download', job_id=job_id) }}"
+           class="btn-download"
+           download="audiobook.mp3">
+          <i class="bi bi-download"></i>
+          Télécharger le MP3
+        </a>
+        <a href="{{ url_for('index') }}"
+           class="btn-new"
+           id="btnNew">
+          <i class="bi bi-arrow-repeat"></i>
+          Nouvelle conversion
+        </a>
+      </div>
+
+      <!-- ── Infos fichier ── -->
+      <div class="file-meta" id="fileMeta">
+        <div class="meta-item" id="metaDuration">
+          <i class="bi bi-clock"></i>
+          <span>Durée : <strong id="audioDuration">—</strong></span>
+        </div>
+        <div class="meta-item">
+          <i class="bi bi-file-earmark-music"></i>
+          <span>Format : <strong>MP3</strong></span>
+        </div>
+        <div class="meta-item">
+          <i class="bi bi-cpu"></i>
+          <span>Moteur : <strong>edge-tts</strong></span>
+        </div>
+      </div>
+
+    </div><!-- /.result-card -->
+
+  </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+  const jobId = "{{ job_id }}";
+
+  // ── Contrôles de vitesse ──────────────────────────────────────────────────
+  const audio = document.getElementById('audioPlayer');
+  const speedBtns = document.querySelectorAll('.speed-btn');
+
+  speedBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const speed = parseFloat(btn.dataset.speed);
+      audio.playbackRate = speed;
+      speedBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // ── Durée audio ───────────────────────────────────────────────────────────
+  audio.addEventListener('loadedmetadata', () => {
+    const total = Math.floor(audio.duration);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const fmt = h > 0
+      ? `${h}h ${String(m).padStart(2,'0')}min`
+      : `${m}min ${String(s).padStart(2,'0')}s`;
+    document.getElementById('audioDuration').textContent = fmt;
+  });
+
+  // ── Nettoyage au clic "Nouvelle conversion" ───────────────────────────────
+  document.getElementById('btnNew').addEventListener('click', async (e) => {
+    try {
+      await fetch(`/cleanup/${jobId}`, { method: 'POST' });
+    } catch (_) {}
+    // La navigation se fait normalement via le lien href
+  });
+</script>
+{% endblock %}
