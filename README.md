@@ -5,8 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **Convertisseur web de PDF en livre audio** — propulsé par **edge-tts**, **PyMuPDF** et **Flask**.
-
-
+👤 **Créé par [Adamou Soumana](https://github.com/AdamouSoumana)**
 ---
 
 ## ✨ Fonctionnalités
